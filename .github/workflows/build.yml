@@ -54,7 +54,7 @@ jobs:
           "$hash  $name.zip" | Out-File -Encoding ascii "dist/$name.zip.sha256"
           Get-ChildItem dist | Format-Table Name, Length
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: OverByte-${{ env.VERSION }}-win-x64
           path: dist/*
