@@ -88,3 +88,7 @@ Reference run (16 logical cores, NVMe, warm cache, 1.3 M files / 347 k folders /
 - **Hard links:** a hard-linked file (for example in `WinSxS`) is counted once per link.
 - **Shortcut folders:** junctions and directory symlinks are skipped, not followed.
 - **Unreadable folders:** folders you can't read are counted and reported. Run as administrator to include them.
+
+## License
+
+[MIT](LICENSE)
