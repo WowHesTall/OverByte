@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/overbyte.svg" width="128" height="128" alt="OverByte icon"></p>
+
 # OverByte
 
 A fast, from-scratch reimplementation inspired by OverDisk by Elias Fotinis: a multi-core radial disk-usage explorer for Windows.
@@ -17,15 +19,38 @@ A fast, from-scratch reimplementation inspired by OverDisk by Elias Fotinis: a m
   - A sortable table view of every field.
   - Export to **CSV, TSV, JSON, XML** or a standalone **HTML report** with the chart embedded. Exports can be filtered by depth, minimum size, and folders-only.
 
+## Download
+
+Get the latest `OverByte-x.y.z-win-x64.zip` from the [Releases page](../../releases/latest), extract it and run `OverByte.exe`. It's a single self-contained file: no installer and no .NET runtime needed. Windows 10/11, x64.
+
+Builds aren't code-signed, so the first time you run it Windows SmartScreen may show **"Windows protected your PC"**. Click **More info → Run anyway**. Each release includes a `.sha256` checksum, and every release is built from this repository's source by [GitHub Actions](.github/workflows/build.yml).
+
 ## Build & run
 
-Requires the .NET 8 SDK on Windows 10/11.
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download) on Windows 10/11.
 
 ```powershell
 dotnet build -c Release
-.\src\OverByte\bin\Release\net8.0-windows\OverByte.exe            # pick a drive in the UI
-.\src\OverByte\bin\Release\net8.0-windows\OverByte.exe "D:\Data"  # scan a folder on launch
+.\src\OverByte\bin\Release\net10.0-windows\OverByte.exe            # pick a drive in the UI
+.\src\OverByte\bin\Release\net10.0-windows\OverByte.exe "D:\Data"  # scan a folder on launch
 ```
+
+To produce the same single-file exe that releases ship:
+
+```powershell
+dotnet publish src\OverByte -c Release -p:PublishProfile=win-x64 -o publish
+```
+
+### Releasing
+
+Every push to `main` is built by CI. Pushing a version tag also publishes a GitHub Release with the zipped exe and its checksum:
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The icon is generated from code in [tools/IconGen](tools/IconGen/Program.cs). This produces `assets/overbyte.svg`, `assets/overbyte-256.png` and `src/OverByte/OverByte.ico`. After changing it, run `dotnet run --project tools\IconGen`.
 
 ## Using it
 

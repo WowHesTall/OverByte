@@ -4,3 +4,5 @@
 *.csproj text
 *.sln text eol=crlf
 *.md text
+*.ico binary
+*.png binary

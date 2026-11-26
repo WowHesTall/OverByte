@@ -36,7 +36,7 @@ foreach (int t in threadCounts)
 
     if (reference == null) reference = r;
     else if (r.Root.Size != reference.Root.Size || r.Root.FileCount != reference.Root.FileCount)
-        Console.WriteLine($"   !! totals differ from first run (size {r.Root.Size} vs {reference.Root.Size}) — files changed during scan?");
+        Console.WriteLine($"   !! totals differ from first run (files {r.Root.FileCount:N0} vs {reference.Root.FileCount:N0}, size {r.Root.Size:N0} vs {reference.Root.Size:N0}) — files changed during scan?");
 
     // Internal consistency: aggregated tree totals must equal the live counters.
     if (r.Root.Size != r.Bytes || r.Root.FileCount != r.Files || r.Root.DirCount + 1 != r.Directories)

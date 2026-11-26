@@ -1,0 +1,75 @@
+name: Build
+
+# Every push to main and every pull request is built and the exe kept as a
+# workflow artifact. Pushing a version tag (e.g. v0.2.0) also publishes a
+# GitHub Release with the zipped exe and its SHA-256 checksum.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Work out version
+        shell: pwsh
+        run: |
+          $ref = '${{ github.ref_name }}'
+          if ('${{ github.ref_type }}' -eq 'tag' -and $ref -match '^v(\d+\.\d+\.\d+.*)$') {
+            $version = $Matches[1]
+          } else {
+            $base = ([xml](Get-Content src/OverByte/OverByte.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+            $version = "$base-ci.${{ github.run_number }}"
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
+          Write-Host "Version: $version"
+
+      - name: Build everything
+        run: dotnet build OverByte.sln -c Release
+
+      - name: Publish self-contained exe
+        run: dotnet publish src/OverByte/OverByte.csproj -c Release -p:PublishProfile=win-x64 -p:Version=${{ env.VERSION }} -o publish
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $name = "OverByte-$env:VERSION-win-x64"
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item LICENSE, README.md publish/
+          Compress-Archive -Path publish/OverByte.exe, publish/LICENSE, publish/README.md -DestinationPath "dist/$name.zip"
+          $hash = (Get-FileHash "dist/$name.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  $name.zip" | Out-File -Encoding ascii "dist/$name.zip.sha256"
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: OverByte-${{ env.VERSION }}-win-x64
+          path: dist/*
+
+      - name: Create GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $notes = @"
+          **Download** ``OverByte-$env:VERSION-win-x64.zip``, extract it and run ``OverByte.exe``. No install and no .NET runtime needed (Windows 10/11, x64).
+
+          The exe isn't code-signed, so Windows SmartScreen may say *"Windows protected your PC"* the first time. Click **More info -> Run anyway**. You can check the download against the ``.sha256`` file.
+          "@
+          $extra = @(); if ($env:VERSION -match '-') { $extra += '--prerelease' }
+          $files = (Get-ChildItem dist).FullName
+          gh release create '${{ github.ref_name }}' @files --title "OverByte $env:VERSION" --notes $notes @extra
