@@ -1,0 +1,356 @@
+<Window x:Class="OverByte.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:OverByte.Controls"
+        Title="OverByte" Width="1360" Height="860" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+        PreviewKeyDown="Window_PreviewKeyDown" PreviewMouseUp="Window_PreviewMouseUp">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Toolbar -->
+    <Border Grid.Row="0" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="14,10">
+      <DockPanel LastChildFill="False">
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
+          <TextBlock Text="&#xEDA2;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <TextBlock Text="OverByte" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <ItemsControl x:Name="DriveList" DockPanel.Dock="Left" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Style="{StaticResource ToolButton}" Click="Drive_Click" Tag="{Binding Root}" Padding="10,4" ToolTip="{Binding Detail}">
+                <StackPanel Width="96">
+                  <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                  <Grid Height="4" Margin="0,4,0,2">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="{Binding UsedStar}"/>
+                      <ColumnDefinition Width="{Binding FreeStar}"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="{StaticResource AccentBrush}" CornerRadius="2,0,0,2"/>
+                    <Border Grid.Column="1" Background="#3A404C" CornerRadius="0,2,2,0"/>
+                  </Grid>
+                  <TextBlock Text="{Binding Detail}" FontSize="10" Foreground="{StaticResource DimTextBrush}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Button DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Click="Browse_Click" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE838;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBlock Text="Folder…"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="RescanButton" AutomationProperties.Name="Rescan" DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Click="Rescan_Click" IsEnabled="False" VerticalAlignment="Center" ToolTip="Rescan (F5)">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBlock Text="Rescan"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="StopButton" AutomationProperties.Name="Stop scan" DockPanel.Dock="Left" Style="{StaticResource AccentButton}" Click="Stop_Click" Visibility="Collapsed" VerticalAlignment="Center" ToolTip="Stop (Esc)">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE71A;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBlock Text="Stop"/>
+          </StackPanel>
+        </Button>
+
+        <Button x:Name="ExportButton" AutomationProperties.Name="Export" DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Click="Export_Click" IsEnabled="False"
+                Visibility="Collapsed" VerticalAlignment="Center" ToolTip="Export to CSV, TSV, JSON, XML or an HTML report (Ctrl+E)">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xEDE1;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBlock Text="Export…"/>
+          </StackPanel>
+        </Button>
+
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <ToggleButton x:Name="ProToggle" AutomationProperties.Name="Pro mode" Style="{StaticResource SegToggle}" Margin="0,0,10,0"
+                        Checked="ProToggle_Changed" Unchecked="ProToggle_Changed"
+                        ToolTip="Pro mode: extra file details, table view, heaviest folders and export">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0"/>
+              <TextBlock Text="Pro" FontWeight="SemiBold"/>
+            </StackPanel>
+          </ToggleButton>
+          <TextBlock Text="Colour" Foreground="{StaticResource DimTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <RadioButton x:Name="ByFolderToggle" Style="{StaticResource SegToggle}" GroupName="Colour" Content="Folder" IsChecked="True" Checked="ColourMode_Changed"/>
+          <RadioButton x:Name="ByTypeToggle" Style="{StaticResource SegToggle}" GroupName="Colour" Content="File type" Checked="ColourMode_Changed"/>
+
+          <TextBlock Text="Depth" Foreground="{StaticResource DimTextBrush}" VerticalAlignment="Center" Margin="12,0,8,0"/>
+          <Slider x:Name="DepthSlider" Width="70" Minimum="3" Maximum="12" Value="7" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" ValueChanged="DepthSlider_ValueChanged"/>
+          <TextBlock Text="{Binding Value, ElementName=DepthSlider}" Width="18" Margin="6,0,0,0" VerticalAlignment="Center"/>
+
+          <TextBlock Text="Threads" Foreground="{StaticResource DimTextBrush}" VerticalAlignment="Center" Margin="12,0,8,0"/>
+          <Slider x:Name="ThreadSlider" Width="70" Minimum="1" Maximum="64" Value="16" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center"
+                  ToolTip="Scan worker threads. More than your core count often helps on NVMe SSDs; fewer is gentler on spinning disks."/>
+          <TextBlock Text="{Binding Value, ElementName=ThreadSlider}" Width="22" Margin="6,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Breadcrumb -->
+    <Border Grid.Row="1" Background="{StaticResource BgBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="10,6">
+      <DockPanel>
+        <Button x:Name="UpButton" AutomationProperties.Name="Up one level" DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Padding="8,3" Click="Up_Click" IsEnabled="False" ToolTip="Up one level (Backspace)">
+          <TextBlock Text="&#xE74A;" FontFamily="Segoe MDL2 Assets"/>
+        </Button>
+        <StackPanel x:Name="ViewToggles" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
+          <RadioButton x:Name="ChartViewToggle" AutomationProperties.Name="Chart view" Style="{StaticResource SegToggle}" GroupName="View" IsChecked="True" Padding="10,3" Checked="View_Changed" ToolTip="Sunburst chart (Ctrl+1)">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xEB05;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0"/>
+              <TextBlock Text="Chart"/>
+            </StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="TableViewToggle" AutomationProperties.Name="Table view" Style="{StaticResource SegToggle}" GroupName="View" Padding="10,3" Checked="View_Changed" ToolTip="Sortable table with every field (Ctrl+2)">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE80A;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0"/>
+              <TextBlock Text="Table"/>
+            </StackPanel>
+          </RadioButton>
+        </StackPanel>
+        <WrapPanel x:Name="Breadcrumb" VerticalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+
+    <!-- Main area -->
+    <Grid Grid.Row="2">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="380"/>
+      </Grid.ColumnDefinitions>
+
+      <Grid Grid.Column="0" Margin="8">
+        <c:SunburstChart x:Name="Chart"/>
+
+        <DataGrid x:Name="Table" Visibility="Collapsed" HorizontalScrollBarVisibility="Auto" AutoGenerateColumns="False" IsReadOnly="True"
+                  SelectionMode="Single" CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True"
+                  EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                  VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                  Sorting="Table_Sorting" MouseDoubleClick="Table_DoubleClick" SelectionChanged="Table_SelectionChanged"
+                  PreviewMouseRightButtonUp="Table_RightClick" KeyDown="Table_KeyDown">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn Header="Name" Width="300" MinWidth="120" SortMemberPath="Name" CanUserSort="True">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" Foreground="{Binding Swatch}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" SortMemberPath="Size" Width="84" ElementStyle="{StaticResource RightCell}"/>
+            <DataGridTextColumn Header="On disk" Binding="{Binding AllocText}" SortMemberPath="Alloc" Width="84" ElementStyle="{StaticResource RightCell}"/>
+            <DataGridTextColumn Header="%" Binding="{Binding PercentText}" SortMemberPath="Size" Width="64" ElementStyle="{StaticResource RightCell}"/>
+            <DataGridTextColumn Header="Files" Binding="{Binding FilesText}" SortMemberPath="Files" Width="76" ElementStyle="{StaticResource RightCell}"/>
+            <DataGridTextColumn Header="Folders" Binding="{Binding FoldersText}" SortMemberPath="Folders" Width="70" ElementStyle="{StaticResource RightCell}"/>
+            <DataGridTextColumn Header="Direct" Binding="{Binding DirectText}" SortMemberPath="Direct" Width="80" ElementStyle="{StaticResource RightCell}"/>
+            <DataGridTextColumn Header="Type" Binding="{Binding Type}" SortMemberPath="Type" Width="120"/>
+            <DataGridTextColumn Header="Ext" Binding="{Binding Ext}" SortMemberPath="Ext" Width="56"/>
+            <DataGridTextColumn Header="Modified" Binding="{Binding Modified, StringFormat=yyyy-MM-dd HH:mm}" SortMemberPath="Modified" Width="132"/>
+            <DataGridTextColumn Header="Created" Binding="{Binding Created, StringFormat=yyyy-MM-dd HH:mm}" SortMemberPath="Created" Width="132"/>
+            <DataGridTextColumn Header="Accessed" Binding="{Binding Accessed, StringFormat=yyyy-MM-dd HH:mm}" SortMemberPath="Accessed" Width="132"/>
+            <DataGridTextColumn Header="Attr" Binding="{Binding Attr}" SortMemberPath="Attr" Width="56"/>
+          </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel x:Name="WelcomePanel" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+          <TextBlock Text="&#xEDA2;" FontFamily="Segoe MDL2 Assets" FontSize="64" Foreground="#2E333D" HorizontalAlignment="Center"/>
+          <TextBlock Text="Pick a drive or folder to scan" FontSize="18" Margin="0,16,0,4" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="WelcomeSub" Foreground="{StaticResource DimTextBrush}" HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <Border x:Name="ScanOverlay" Visibility="Collapsed" Background="#D015171C">
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="520">
+            <TextBlock x:Name="ScanTitle" Text="Scanning…" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+            <ProgressBar IsIndeterminate="True" Height="3" Margin="0,14,0,18" Foreground="{StaticResource AccentBrush}" Background="#2E333D" BorderThickness="0"/>
+            <UniformGrid Columns="4">
+              <StackPanel>
+                <TextBlock x:Name="ProgFiles" Text="0" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="files" Foreground="{StaticResource DimTextBrush}" HorizontalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock x:Name="ProgDirs" Text="0" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="folders" Foreground="{StaticResource DimTextBrush}" HorizontalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock x:Name="ProgBytes" Text="0 B" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="found" Foreground="{StaticResource DimTextBrush}" HorizontalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock x:Name="ProgRate" Text="0" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="items / sec" Foreground="{StaticResource DimTextBrush}" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </UniformGrid>
+            <TextBlock x:Name="ProgPath" Foreground="{StaticResource DimTextBrush}" FontSize="11" Margin="0,18,0,0" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="ProgElapsed" Foreground="{StaticResource DimTextBrush}" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Side panel -->
+      <Border Grid.Column="1" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,0,0" Padding="16,6,8,12">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+
+          <!-- Details -->
+          <StackPanel Grid.Row="0" Margin="0,0,8,0">
+            <TextBlock Text="DETAILS" Style="{StaticResource SectionHeader}"/>
+            <StackPanel Orientation="Horizontal">
+              <Border x:Name="DetailSwatch" Width="12" Height="12" CornerRadius="3" Margin="0,0,8,0" VerticalAlignment="Center"/>
+              <TextBlock x:Name="DetailName" Text="—" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="320" Height="22"/>
+            </StackPanel>
+            <!-- Fixed two-line height: long paths must never change the panel's height,
+                 or the list below shifts under the cursor and hover flickers between rows. -->
+            <TextBlock x:Name="DetailPath" Foreground="{StaticResource DimTextBrush}" FontSize="11" Margin="0,4,0,8"
+                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                       LineStackingStrategy="BlockLineHeight" LineHeight="15" Height="30"
+                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+              </Grid.RowDefinitions>
+              <TextBlock Grid.Row="0" Text="Size" Foreground="{StaticResource DimTextBrush}" Margin="0,0,16,2"/>
+              <TextBlock Grid.Row="0" Grid.Column="1" x:Name="DetailSize" TextTrimming="CharacterEllipsis" Height="18"/>
+              <TextBlock Grid.Row="1" Text="Share" Foreground="{StaticResource DimTextBrush}" Margin="0,0,16,2"/>
+              <TextBlock Grid.Row="1" Grid.Column="1" x:Name="DetailShare" TextTrimming="CharacterEllipsis" Height="18"/>
+              <TextBlock Grid.Row="2" Text="Contains" Foreground="{StaticResource DimTextBrush}" Margin="0,0,16,2"/>
+              <TextBlock Grid.Row="2" Grid.Column="1" x:Name="DetailCounts" TextTrimming="CharacterEllipsis" Height="18"/>
+              <TextBlock Grid.Row="3" Text="Modified" Foreground="{StaticResource DimTextBrush}" Margin="0,0,16,2"/>
+              <TextBlock Grid.Row="3" Grid.Column="1" x:Name="DetailModified" TextTrimming="CharacterEllipsis" Height="18"/>
+            </Grid>
+            <!-- Pro details: fixed-height rows so hovering never reflows the panel. -->
+            <Grid x:Name="ProDetails" Visibility="Collapsed" Margin="0,6,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" MinWidth="62"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+              </Grid.RowDefinitions>
+              <TextBlock Grid.Row="0" Text="On disk" Foreground="{StaticResource DimTextBrush}" Margin="0,0,16,2"/>
+              <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ProAlloc" TextTrimming="CharacterEllipsis" Height="18"/>
+              <TextBlock Grid.Row="1" Text="Direct" Foreground="{StaticResource DimTextBrush}" Margin="0,0,16,2"/>
+              <TextBlock Grid.Row="1" Grid.Column="1" x:Name="ProDirect" TextTrimming="CharacterEllipsis" Height="18"/>
+              <TextBlock Grid.Row="2" Text="Average" Foreground="{StaticResource DimTextBrush}" Margin="0,0,16,2"/>
+              <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ProAverage" TextTrimming="CharacterEllipsis" Height="18"/>
+              <TextBlock Grid.Row="3" Text="Attributes" Foreground="{StaticResource DimTextBrush}" Margin="0,0,16,2"/>
+              <TextBlock Grid.Row="3" Grid.Column="1" x:Name="ProAttr" TextTrimming="CharacterEllipsis" Height="18"/>
+              <TextBlock Grid.Row="4" Text="Created" Foreground="{StaticResource DimTextBrush}" Margin="0,0,16,2"/>
+              <TextBlock Grid.Row="4" Grid.Column="1" x:Name="ProCreated" TextTrimming="CharacterEllipsis" Height="18"/>
+              <TextBlock Grid.Row="5" Text="Accessed" Foreground="{StaticResource DimTextBrush}" Margin="0,0,16,2"/>
+              <TextBlock Grid.Row="5" Grid.Column="1" x:Name="ProAccessed" TextTrimming="CharacterEllipsis" Height="18"/>
+              <TextBlock Grid.Row="6" Text="Owner" Foreground="{StaticResource DimTextBrush}" Margin="0,0,16,2"/>
+              <TextBlock Grid.Row="6" Grid.Column="1" x:Name="ProOwner" TextTrimming="CharacterEllipsis" Height="18"/>
+            </Grid>
+          </StackPanel>
+
+          <!-- List switcher -->
+          <DockPanel Grid.Row="1" Margin="0,16,8,6">
+            <RadioButton x:Name="ContentsToggle" Style="{StaticResource SegToggle}" GroupName="List" Content="Contents" IsChecked="True" Checked="ListMode_Changed"/>
+            <RadioButton x:Name="LargestToggle" Style="{StaticResource SegToggle}" GroupName="List" Content="Files" Checked="ListMode_Changed"
+                         ToolTip="Largest files anywhere below this folder"/>
+            <RadioButton x:Name="HeaviestToggle" Style="{StaticResource SegToggle}" GroupName="List" Content="Folders" Checked="ListMode_Changed" Visibility="Collapsed"
+                         ToolTip="Folders holding the most data directly (not counting subfolders), anywhere below this folder"/>
+            <TextBlock x:Name="ListCaption" Foreground="{StaticResource DimTextBrush}" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+          </DockPanel>
+
+          <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="NodeList" Margin="0,0,6,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Style="{StaticResource FlatButton}" Tag="{Binding Node}" Click="Row_Click" MouseRightButtonUp="Row_RightClick"
+                          MouseEnter="Row_MouseEnter" MouseLeave="Row_MouseLeave" ToolTip="{Binding SubText}">
+                    <Grid Margin="0,2">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                      </Grid.RowDefinitions>
+                      <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" Foreground="{Binding Swatch}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextBrush}"/>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="8,0,0,0">
+                        <TextBlock Text="{Binding SizeText}" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Text="{Binding PercentText}" Foreground="{StaticResource DimTextBrush}" Width="44" TextAlignment="Right"/>
+                      </StackPanel>
+                      <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Height="3" Margin="0,3,0,1">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="{Binding BarStar}"/>
+                          <ColumnDefinition Width="{Binding RestStar}"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Background="{Binding Swatch}" CornerRadius="1.5" Opacity="0.85"/>
+                      </Grid>
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <!-- File types -->
+          <StackPanel Grid.Row="3" Margin="0,0,8,0">
+            <TextBlock Text="FILE TYPES IN THIS FOLDER" Style="{StaticResource SectionHeader}"/>
+            <!-- Room for all 10 categories so the list above never resizes. -->
+            <ItemsControl x:Name="TypeList" Height="172">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid Margin="0,1">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="130"/>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="10" Height="10" CornerRadius="2" Background="{Binding Swatch}" Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="12" ToolTip="{Binding CountText}"/>
+                    <Grid Grid.Column="2" Height="4" Margin="4,0,8,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{Binding BarStar}"/>
+                        <ColumnDefinition Width="{Binding RestStar}"/>
+                      </Grid.ColumnDefinitions>
+                      <Border Background="{Binding Swatch}" CornerRadius="2"/>
+                    </Grid>
+                    <TextBlock Grid.Column="3" Text="{Binding SizeText}" FontSize="12" Foreground="{StaticResource DimTextBrush}" Width="64" TextAlignment="Right"/>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Status bar -->
+    <Border Grid.Row="3" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="14,5">
+      <DockPanel>
+        <TextBlock x:Name="RenderStatus" DockPanel.Dock="Right" Foreground="{StaticResource DimTextBrush}" FontSize="11"/>
+        <TextBlock x:Name="StatusText" Foreground="{StaticResource DimTextBrush}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

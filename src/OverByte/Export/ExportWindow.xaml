@@ -1,0 +1,55 @@
+<Window x:Class="OverByte.Export.ExportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Export" Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource PanelBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <StackPanel Margin="20,10,20,18">
+    <TextBlock Text="FORMAT" Style="{StaticResource SectionHeader}"/>
+    <WrapPanel>
+      <RadioButton x:Name="FmtCsv" Style="{StaticResource SegToggle}" GroupName="Fmt" Content="CSV" IsChecked="True" Checked="Format_Changed"/>
+      <RadioButton x:Name="FmtTsv" Style="{StaticResource SegToggle}" GroupName="Fmt" Content="TSV" Checked="Format_Changed"/>
+      <RadioButton x:Name="FmtJson" Style="{StaticResource SegToggle}" GroupName="Fmt" Content="JSON" Checked="Format_Changed"/>
+      <RadioButton x:Name="FmtXml" Style="{StaticResource SegToggle}" GroupName="Fmt" Content="XML" Checked="Format_Changed"/>
+      <RadioButton x:Name="FmtHtml" Style="{StaticResource SegToggle}" GroupName="Fmt" Content="HTML report" Checked="Format_Changed"/>
+    </WrapPanel>
+    <TextBlock x:Name="FormatHint" Foreground="{StaticResource DimTextBrush}" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap" Height="30"/>
+
+    <TextBlock Text="SCOPE" Style="{StaticResource SectionHeader}"/>
+    <WrapPanel>
+      <RadioButton x:Name="ScopeCurrent" Style="{StaticResource SegToggle}" GroupName="Scope" IsChecked="True" Content="Current folder"/>
+      <RadioButton x:Name="ScopeAll" Style="{StaticResource SegToggle}" GroupName="Scope" Content="Entire scan"/>
+    </WrapPanel>
+    <TextBlock x:Name="ScopeHint" Foreground="{StaticResource DimTextBrush}" FontSize="11" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+
+    <StackPanel x:Name="TreeOptions">
+      <TextBlock Text="INCLUDE" Style="{StaticResource SectionHeader}"/>
+      <WrapPanel>
+        <RadioButton x:Name="IncFiles" Style="{StaticResource SegToggle}" GroupName="Inc" IsChecked="True" Content="Folders and files"/>
+        <RadioButton x:Name="IncFolders" Style="{StaticResource SegToggle}" GroupName="Inc" Content="Folders only"/>
+      </WrapPanel>
+
+      <TextBlock Text="MINIMUM SIZE" Style="{StaticResource SectionHeader}"/>
+      <WrapPanel>
+        <RadioButton x:Name="MinAll" Style="{StaticResource SegToggle}" GroupName="Min" IsChecked="True" Content="Everything"/>
+        <RadioButton x:Name="Min1M" Style="{StaticResource SegToggle}" GroupName="Min" Content="≥ 1 MB"/>
+        <RadioButton x:Name="Min10M" Style="{StaticResource SegToggle}" GroupName="Min" Content="≥ 10 MB"/>
+        <RadioButton x:Name="Min100M" Style="{StaticResource SegToggle}" GroupName="Min" Content="≥ 100 MB"/>
+        <RadioButton x:Name="Min1G" Style="{StaticResource SegToggle}" GroupName="Min" Content="≥ 1 GB"/>
+      </WrapPanel>
+
+      <TextBlock Text="DEPTH" Style="{StaticResource SectionHeader}"/>
+      <DockPanel>
+        <TextBlock x:Name="DepthLabel" DockPanel.Dock="Right" Width="80" Margin="10,0,0,0" VerticalAlignment="Center"/>
+        <Slider x:Name="DepthSlider" Minimum="1" Maximum="21" Value="21" IsSnapToTickEnabled="True" TickFrequency="1"
+                VerticalAlignment="Center" ValueChanged="DepthSlider_ValueChanged"/>
+      </DockPanel>
+    </StackPanel>
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+      <Button Style="{StaticResource ToolButton}" Content="Cancel" IsCancel="True" MinWidth="90"/>
+      <Button Style="{StaticResource AccentButton}" Content="Export…" IsDefault="True" MinWidth="90" Margin="0" Click="Export_Click"/>
+    </StackPanel>
+  </StackPanel>
+</Window>
